@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Collage</title>
+    <style>
+        .collage-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            width: 100%;
+        }
+        .row {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+            justify-content: center;
+        }
+        .row img {
+            width: 200px;
+            height: auto;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .big-image {
+            width: 420px;
+            height: auto;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="collage-container">
+        <div class="row">
+            <img src="{{images.[0]}}" alt="Image 1"/>
+            <img src="{{images.[1]}}" alt="Image 2"/>
+        </div>
+        <div>
+            <img class="big-image" src="{{images.[2]}}" alt="Big Image"/>
+        </div>
+    </div> 
+</body>
+</html>
