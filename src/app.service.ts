@@ -2,29 +2,86 @@ import { Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as Handlebars from 'handlebars';
+import * as puppeteer from 'puppeteer';
+const Printer = require('node-printer');
 
-@Injectable()
+@Injectable()``
 export class AppService {
+  private readonly uploadsDir = path.join(__dirname, '..', 'uploads');
+  private readonly collagePdfPath = path.join(this.uploadsDir, 'collage.pdf');
+  private readonly templatePath = path.join(__dirname, '..', 'views', 'collage.hbs');
+  private readonly printerName = 'L365-USB';
+  private readonly mediaSize = 'Custom.50x50mm';
+
+  /**
+   * Renders collage HTML using Handlebars template and base64 images
+   * @param images array of filenames (e.g. ['0.jpg', '1.jpg'])
+   * @returns compiled HTML string
+   */
   async renderCollage(images: string[]): Promise<string> {
-    // Read each image file as a base64 data URL
-    const projectDir = path.join(__dirname, '..');
-    const uploadsDir = path.join(projectDir, 'uploads');
     const imageBlobs = images.map((imgPath) => {
-      // Always resolve from uploads directory
       const absPath = path.isAbsolute(imgPath)
         ? imgPath
-        : path.join(uploadsDir, imgPath);
-      const fileExt = path.extname(absPath).substring(1); // e.g., 'jpg'
+        : path.join(this.uploadsDir, imgPath);
+      const fileExt = path.extname(absPath).substring(1);
       const fileData = fs.readFileSync(absPath);
       const base64 = fileData.toString('base64');
-      return `data:image/${fileExt};base64,${base64}`; 
+      return `data:image/${fileExt};base64,${base64}`;
     });
 
-    const templatePath = path.join(projectDir, 'views', 'collage.hbs');
-    const templateSource = fs.readFileSync(templatePath, 'utf-8');
+    const templateSource = fs.readFileSync(this.templatePath, 'utf-8');
     const template = Handlebars.compile(templateSource);
 
-    const html = template({ images: imageBlobs });
-    return html;
+    return template({ images: imageBlobs });
+  }
+
+  /**
+   * Generates a PDF file from given HTML string
+   * @param html HTML content to render
+   * @returns absolute path to saved PDF
+   */
+  async generatePdf(html: string): Promise<string> {
+    if (fs.existsSync(this.collagePdfPath)) {
+      fs.unlinkSync(this.collagePdfPath);
+    }
+
+    const browser = await puppeteer.launch();
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    await page.pdf({ path: this.collagePdfPath, format: 'A4' });
+    await browser.close();
+
+    return this.collagePdfPath;
+  }
+
+  /**
+   * Sends the generated PDF to a connected printer
+   * @param pdfPath absolute path to the PDF file
+   */
+  async printPdf(pdfPath: string): Promise<void> {
+    const printer = new Printer(this.printerName);
+    const fileBuffer = fs.readFileSync(pdfPath);
+
+    printer.printBuffer(fileBuffer, {
+      media: this.mediaSize,
+      n: 1,
+    });
+  }
+
+  /**
+   * Full pipeline: render collage, generate PDF, and print it
+   * @param filenames array of image filenames uploaded
+   * @returns object with filenames, generated HTML, and PDF path
+   */
+  async processUploadAndPrint(filenames: string[]) {
+    const html = await this.renderCollage(filenames);
+    const pdfPath = await this.generatePdf(html);
+    await this.printPdf(pdfPath);
+
+    return {
+      savedFiles: filenames,
+      collageHtml: html,
+      pdfPath,
+    };
   }
 }
