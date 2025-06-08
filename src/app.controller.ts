@@ -50,6 +50,18 @@ export class AppController {
     await page.pdf({ path: pdfPath, format: 'A4' });
     await browser.close();
 
+    var Printer = require('node-printer');
+    var printer = new Printer('L365-USB');
+
+    var options = {
+        media: 'Custom.50x50mm',
+        n: 1
+    };
+
+    var fileBuffer = fs.readFileSync('uploads/collage.pdf');
+    var jobFromBuffer = printer.printBuffer(fileBuffer, options); 
+
+
     return { savedFiles, collageHtml, pdfPath };
   }
 }

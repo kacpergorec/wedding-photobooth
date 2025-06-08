@@ -54,3 +54,7 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+uploads/0.jpg
+uploads/1.jpg
+uploads/2.jpg
+uploads/collage.pdf
