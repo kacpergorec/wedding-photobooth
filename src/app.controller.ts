@@ -3,10 +3,7 @@ import { AppService } from './app.service';
 import { Response } from 'express';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { diskStorage, Multer } from 'multer';
-import { extname } from 'path';
 import * as fs from 'fs';
-import * as path from 'path';
-import * as puppeteer from 'puppeteer';
 
 @Controller()
 export class AppController {
@@ -14,7 +11,7 @@ export class AppController {
 
   @Get()
   renderHome(@Res() res: Response) {
-    res.render('home', { title: 'Moja strona' });
+    res.render('home');
   }
 
   @Post('upload')
@@ -22,7 +19,13 @@ export class AppController {
     { name: 'photos', maxCount: 3 },
   ], {
     storage: diskStorage({
-      destination: './uploads',
+      destination: (req, file, cb) => {
+        const uploadPath = './uploads';
+        if (!fs.existsSync(uploadPath)) {
+          fs.mkdirSync(uploadPath, { recursive: true });
+        }
+        cb(null, uploadPath);
+      },
       filename: (req, file, cb) => {
         const index = file.originalname.split('.')[0];
         cb(null, `${index}.jpg`);
@@ -31,6 +34,17 @@ export class AppController {
   }))
   async uploadFiles(@UploadedFiles() files: { photos?: Multer.File[] }) {
     const savedFiles = files.photos?.map(f => f.filename) || [];
+    console.log('Uploaded files:', savedFiles);
     return this.appService.processUploadAndPrint(savedFiles);
+  }
+
+  @Get('preview')
+  previewImages(@Res() res: Response) {
+    const images = [0, 1, 2].map(i => `../uploads/${i}.jpg`);
+
+    this.appService.renderCollage(images).then(html => {
+      res.send(html);
+    });
+
   }
 }

@@ -1,47 +1,126 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
-    <title>Collage</title>
+    <title>Postcard Collage</title>
     <style>
+        @font-face {
+            font-family: 'handwritten';
+            src: url("data:font/truetype;base64,{{font}}") format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @page {
+            size: 148mm 100mm;
+            margin: 0;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 148mm;
+            height: 100mm;
+            outline: 1px solid black;
+        }
+
         .collage-container {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 24px;
+            height: 100%;
             width: 100%;
+            box-sizing: border-box;
+            padding: 4mm;
+            gap: 10mm;
+            position: relative
         }
+
         .row {
-            display: flex;
-            gap: 16px;
-            width: 100%;
-            justify-content: center;
+            flex: 1;
+            position: relative;
         }
+
         .row img {
-            width: 200px;
-            height: auto;
             object-fit: cover;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 2mm;
+            aspect-ratio: 16 / 9;
+            position: absolute;
+            height: 100%;
+            right: 0;
         }
-        .big-image {
-            width: 420px;
-            height: auto;
-            object-fit: cover;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+
+        .half {
+            display: flex;
+            flex-direction: column;
+            gap: 4mm;
+            width: 50%;
+            position: relative;
+        }
+
+        .collage-container::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            border-left: 1px dashed gray;
+            pointer-events: none;
+        }
+
+        .text {
+            display: flex;
+            justify-content: space-between;
+            position: absolute;
+            top: 50%;
+            left: 2mm;
+            font-size: 4mm;
+            font-family: 'handwritten', sans-serif;
+            transform: translateY(-50%) rotate(180deg);
+            writing-mode: vertical-rl;
+            text-align: center;
+            height: 90mm;
+        }
+
+        small {
+            font-size: 3mm;
         }
     </style>
 </head>
+
 <body>
     <div class="collage-container">
-        <div class="row">
-            <img src="{{images.[0]}}" alt="Image 1"/>
-            <img src="{{images.[1]}}" alt="Image 2"/>
+        <div class="half">
+            <div class="text">
+                <span>Julia i Kacper Górec</span> <small>30.08.2025&nbsp&nbsp{{ time }}</small>
+            </div>
+            <div class="row">
+                <img src="{{images.[0]}}" alt="Image 1" />
+            </div>
+            <div class="row">
+                <img src="{{images.[1]}}" alt="Image 2" />
+            </div>
+            <div class="row">
+                <img src="{{images.[2]}}" alt="Image 3" />
+            </div>
         </div>
-        <div>
-            <img class="big-image" src="{{images.[2]}}" alt="Big Image"/>
+        <div class="half">
+            <div class="text">
+                <span>Julia i Kacper Górec</span> <small>30.08.2025&nbsp&nbsp{{ time }}</small>
+            </div>
+            <div class="row">
+                <img src="{{images.[0]}}" alt="Image 1" />
+            </div>
+            <div class="row">
+                <img src="{{images.[1]}}" alt="Image 2" />
+            </div>
+            <div class="row">
+                <img src="{{images.[2]}}" alt="Image 3" />
+            </div>
         </div>
-    </div> 
+
+    </div>
 </body>
+
 </html>

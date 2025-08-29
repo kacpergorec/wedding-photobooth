@@ -5,13 +5,13 @@ import * as Handlebars from 'handlebars';
 import * as puppeteer from 'puppeteer';
 const Printer = require('node-printer');
 
-@Injectable()``
+@Injectable()
 export class AppService {
   private readonly uploadsDir = path.join(__dirname, '..', 'uploads');
   private readonly collagePdfPath = path.join(this.uploadsDir, 'collage.pdf');
   private readonly templatePath = path.join(__dirname, '..', 'views', 'collage.hbs');
   private readonly printerName = 'L365-USB';
-  private readonly mediaSize = 'Custom.50x50mm';
+  private readonly mediaSize = 'Custom.100x148mm';
 
   /**
    * Renders collage HTML using Handlebars template and base64 images
@@ -29,10 +29,14 @@ export class AppService {
       return `data:image/${fileExt};base64,${base64}`;
     });
 
+    const fontPath = path.join(__dirname, '..', 'public', 'fonts', 'handwritten.ttf');
+    const fontB64 = fs.readFileSync(fontPath).toString('base64');
+    const time = new Date().toTimeString().split(' ')[0].slice(0, 5);
+
     const templateSource = fs.readFileSync(this.templatePath, 'utf-8');
     const template = Handlebars.compile(templateSource);
 
-    return template({ images: imageBlobs });
+    return template({ images: imageBlobs, font: fontB64 , time});
   }
 
   /**
@@ -45,10 +49,16 @@ export class AppService {
       fs.unlinkSync(this.collagePdfPath);
     }
 
-    const browser = await puppeteer.launch();
+    const browser = await puppeteer.launch({
+      args: [
+        '--no-sandbox',
+        '--disable-web-security'
+      ]
+    });
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'networkidle0' });
-    await page.pdf({ path: this.collagePdfPath, format: 'A4' });
+    //postcard format 148mm x 100mm
+    await page.pdf({ path: this.collagePdfPath, width: '148mm', height: '100mm', printBackground: true });
     await browser.close();
 
     return this.collagePdfPath;

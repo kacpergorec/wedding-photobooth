@@ -1,98 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
 <head>
-  <title>{{title}}</title>
-</head>
+  <meta charset="UTF-8" />
+  <title>Photo Capture App</title>
+  <style>
+    body { margin: 0; height: 100vh; overflow: hidden;}
+    #video { width:100%; height:100%; }
+    #startBtn { margin-top: 10px; padding: 8px 12px; cursor: pointer; }
+    #status { position: absolute; top: 10px; left: 10px; color: white; background-color: rgba(0, 0, 0, 0.5); padding: 5px; border-radius: 5px; }
+    #flash { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #fff; opacity: 0; }
+  </style>
+</head> 
 <body>
-  <h1>{{title}}</h1>
-
-  <video id="video" autoplay width="320" height="240" style="border:1px solid black;"></video>
-  <br />
-  <button id="startBtn">Start</button>
-
-  <script>
-    const video = document.getElementById('video');
-    const startBtn = document.getElementById('startBtn');
-
-    // Podłącz kamerę do <video>
-    navigator.mediaDevices.getUserMedia({ video: true })
-      .then(stream => {
-        video.srcObject = stream;
-      })
-      .catch(err => console.error('Błąd kamery:', err));
-
-    startBtn.onclick = () => {
-      let countdown = 1;
-      startBtn.disabled = true;
-
-      const interval = setInterval(() => {
-        console.log('Odliczanie:', countdown);
-        countdown--;
-
-        if (countdown < 0) {
-          clearInterval(interval);
-          takePictures();
-        }
-      }, 1000);
-    };
-
-    function takePictures() {
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth || 320;
-      canvas.height = video.videoHeight || 240;
-      const ctx = canvas.getContext('2d');
-
-      let photos = [];
-
-      let shot = 0;
-      const shootInterval = setInterval(() => {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg');
-
-        photos.push(dataUrl);
-
-        console.log('SNAP');
-
-        shot++;
-        if (shot >= 3) {
-          clearInterval(shootInterval);
-          sendPhotos(photos);
-          startBtn.disabled = false;
-        }
-      }, 1000);
-    }
-
-    async function sendPhotos(photos) {
-      // Zamieniamy dataURL na blob
-      const blobs = photos.map(dataUrl => {
-        const byteString = atob(dataUrl.split(',')[1]);
-        const arrayBuffer = new ArrayBuffer(byteString.length);
-        const intArray = new Uint8Array(arrayBuffer);
-        for(let i = 0; i < byteString.length; i++) {
-          intArray[i] = byteString.charCodeAt(i);
-        }
-        return new Blob([intArray], {type: 'image/jpeg'});
-      });
-
-      const formData = new FormData();
-      blobs.forEach((blob, idx) => {
-        formData.append('photos', blob, `${idx}.jpg`);
-      });
-
-      try {
-        const res = await fetch('/upload', {
-          method: 'POST',
-          body: formData
-        });
-        if (res.ok) {
-          console.log('Zdjęcia wysłane i zapisane');
-        } else {
-          console.error('Błąd przy wysyłaniu');
-        }
-      } catch(e) {
-        console.error('Fetch error:', e);
-      }
-    }
-  </script>
+  <div id="flash"></div>
+  <div id="status"></div>
+  <video id="video" autoplay width="320" height="240"></video>
+  <script src="app.js" defer></script>
 </body>
 </html>

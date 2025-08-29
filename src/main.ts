@@ -10,10 +10,11 @@ async function bootstrap() {
 
   app.setBaseViewsDir(join(__dirname, '..', 'views'));
   app.useStaticAssets(join(__dirname, '..', 'uploads'), { prefix: '/uploads' });
+  app.useStaticAssets(join(__dirname, '..', 'public'));
   app.setViewEngine('hbs');
 
   const port = process.env.PORT || 3000;
-  await app.listen(port);
+  await app.listen(port); 
   console.log(`Running at http://localhost:${port}`);
 }
-bootstrap();
+bootstrap();  
