@@ -1,18 +1,22 @@
 // Config
 const FLASH_DURATION = 0.5;
+const FLASH_OFFSET = 200; // ms before capture
 const CAPTURE_COUNTDOWN = 3;
 const CAPTURE_COUNT = 3;
 const CAPTURE_INTERVAL = 3;
+const PRINT_COOLDOWN = 60; // seconds
 
 // Elements
 const video = document.getElementById('video');
 const status = document.getElementById('status');
 const flash = document.getElementById('flash');
+const overlay = document.getElementById('overlay');
 
 // States
 const STATE_IDLE = 'idle';
 const STATE_SHOOTING = 'shooting';
 const STATE_PROCESSING = 'processing';
+const STATE_PRINTING = 'printing';
 let state = STATE_IDLE;
 
 // Init camera
@@ -38,12 +42,19 @@ function updateStatus(message) {
     switch (state) {
         case STATE_IDLE:
             status.textContent = message || 'Kamera gotowa';
+            overlay.style.display = 'flex';
             break;
         case STATE_SHOOTING:
             status.textContent = message;
+            overlay.style.display = 'none';
             break;
         case STATE_PROCESSING:
             status.textContent = message || 'Przetwarzanie zdjęć...';
+            overlay.style.display = 'none';
+            break;
+        case STATE_PRINTING:
+            status.textContent = message || 'Czekaj na wydruk...';
+            overlay.style.display = 'none';
             break;
     }
 }
@@ -56,7 +67,7 @@ function sleep(ms) {
 async function startShooting() {
     state = STATE_SHOOTING;
 
-    // Countdown
+    // Countdown before first shot
     for (let i = CAPTURE_COUNTDOWN; i > 0; i--) {
         updateStatus(`Odliczanie: ${i}`);
         await sleep(1000);
@@ -65,6 +76,10 @@ async function startShooting() {
     const photos = [];
 
     for (let i = 0; i < CAPTURE_COUNT; i++) {
+        // Flash before capture
+        flashScreen();
+        await sleep(FLASH_OFFSET);
+
         // Take photo
         const canvas = document.createElement('canvas');
         canvas.width = video.videoWidth || 320;
@@ -72,7 +87,6 @@ async function startShooting() {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         photos.push(canvas.toDataURL('image/jpeg'));
-        flashScreen();
 
         if (i < CAPTURE_COUNT - 1) {
             // Countdown between shots
@@ -87,6 +101,13 @@ async function startShooting() {
     state = STATE_PROCESSING;
     updateStatus();
     await sendPhotos(photos);
+
+    // Printing cooldown
+    state = STATE_PRINTING;
+    for (let i = PRINT_COOLDOWN; i > 0; i--) {
+        updateStatus(`Czekaj na wydruk: ${i}s`);
+        await sleep(1000);
+    }
 
     // Back to idle
     state = STATE_IDLE;
