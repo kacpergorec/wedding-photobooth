@@ -36,7 +36,7 @@ export class AppService {
     const templateSource = fs.readFileSync(this.templatePath, 'utf-8');
     const template = Handlebars.compile(templateSource);
 
-    return template({ images: imageBlobs, font: fontB64 , time});
+    return template({ images: imageBlobs, font: fontB64, time });
   }
 
   /**
@@ -86,12 +86,35 @@ export class AppService {
   async processUploadAndPrint(filenames: string[]) {
     const html = await this.renderCollage(filenames);
     const pdfPath = await this.generatePdf(html);
-    await this.printPdf(pdfPath);
+    // await this.printPdf(pdfPath);
+    await this.archiveSession(filenames);
 
     return {
       savedFiles: filenames,
       collageHtml: html,
       pdfPath,
     };
+  }
+
+  /**
+   * Archives the session by copying images and PDF to a timestamped folder
+   * @param filenames array of image filenames uploaded
+   * @returns path to the created archive folder
+   */
+  async archiveSession(filenames: string[]): Promise<string> {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const sessionDir = path.join(this.uploadsDir, 'archive', timestamp);
+    fs.mkdirSync(sessionDir, { recursive: true });
+
+    filenames.forEach((filename) => {
+      const srcPath = path.join(this.uploadsDir, filename);
+      const destPath = path.join(sessionDir, filename);
+      fs.copyFileSync(srcPath, destPath);
+    });
+    const collageSrcPath = this.collagePdfPath;
+    const collageDestPath = path.join(sessionDir, 'collage.pdf');
+    fs.copyFileSync(collageSrcPath, collageDestPath);
+
+    return sessionDir;
   }
 }

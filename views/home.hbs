@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <title>Photo Capture App</title>
+  <title>Fotobudka</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💍</text></svg>">
   <style>
     @font-face {
       font-family: 'handwritten';
@@ -44,6 +45,33 @@
       background-color: rgba(0, 0, 0, 0.5);
       padding: 5px;
       border-radius: 5px;
+      font-size: 2em;
+    }
+
+    #debug {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      color: white;
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 5px;
+      border-radius: 0 5px 0 0;
+      font-size: 0.7em;
+      z-index: 200;
+      }
+    #debug button {
+      background-color: transparent;
+      border: 1px solid white;
+      color: white;
+      font-size: 0.9em;
+      margin-left: 4px;
+      margin-top: 1px;
+    }
+
+    #debug button:hover {
+      background-color: white;
+      color: black;
+      cursor: pointer;
     }
 
     #flash {
@@ -83,8 +111,7 @@
     .instructions div {
       --plus-size: 1px;
       --plus-color: rgb(59, 59, 59);
-      width: 30vh;
-      aspect-ratio: 1 / 1;
+      width: 400px;
       padding: 1rem;
       display: flex;
       flex-direction: column;
@@ -123,11 +150,16 @@
 <body>
   <video id="video" autoplay muted></video>
   <div id="status"></div>
+  <div id="debug">
+    <div>Wydrukowano łącznie: <span id="printCount">-</span></div>
+    <div>Papier w zasobniku: <span id="sheetsLeft">-</span><button id="refillBtn">Uzupełniono</button></div>
+    <div>Zasób tonera: <span id="tonerLeft">-</span><button id="refillTonerBtn">Uzupełniono</button></div>
+  </div>
   <div id="flash"></div>
   <div id="overlay">
     <h1>Witajcie na naszym weselu!</h1>
     <div>
-      <p>Przed Wami wyjątkowa, domowa fotobudka stworzona przez Pana Młodego.</p>
+      <p>Przed Wami wyjątkowa, domowa fotobudka stworzona dla Was przez Pana Młodego.</p>
     </div>
     <div class="instructions">
       <div>
@@ -143,7 +175,7 @@
         <img src="print.png">
       </div>
       <div>
-        <p>Dostaniesz 2 kopie – przetnij po linii cięcia, jedną zabierz dla siebie, drugą wklej do Księgi Gości</p>
+        <p>Dostaniesz 2 kopie – przetnij po linii cięcia,<br>jedną zabierz dla siebie, drugą wklej do Księgi Gości</p>
         <img src="cut.png">
       </div>
     </div>
